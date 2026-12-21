@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#03050b">
   <title>SOLAR DESTROY</title>
-
   <link rel="stylesheet" href="style.css">
 
   <script type="importmap">
@@ -18,7 +17,6 @@
   }
   </script>
 </head>
-
 <body>
   <main id="game">
 
@@ -30,11 +28,7 @@
           <span>PLANETARY DESTRUCTION SIMULATOR</span>
         </div>
       </div>
-
-      <div class="online">
-        <i></i>
-        SIMULATION ONLINE
-      </div>
+      <div class="online"><i></i> SIMULATION ONLINE</div>
     </header>
 
     <div id="planet-label">
@@ -49,32 +43,21 @@
       </div>
 
       <div class="weapons">
-
         <button class="weapon active" data-weapon="asteroid">
-          <span>☄</span>
-          <small>ASTEROID</small>
+          <span>☄</span><small>ASTEROID</small>
         </button>
-
         <button class="weapon" data-weapon="laser">
-          <span>⚡</span>
-          <small>LASER</small>
+          <span>⚡</span><small>LASER</small>
         </button>
-
         <button class="weapon" data-weapon="nuke">
-          <span>☢</span>
-          <small>NUCLEAR</small>
+          <span>☢</span><small>NUCLEAR</small>
         </button>
-
         <button class="weapon" data-weapon="region">
-          <span>◎</span>
-          <small>REGION</small>
+          <span>◎</span><small>REGION</small>
         </button>
-
         <button class="weapon" data-weapon="disintegrate">
-          <span>✦</span>
-          <small>DISINTEGRATE</small>
+          <span>✦</span><small>DISINTEGRATE</small>
         </button>
-
       </div>
 
       <div class="panel-footer">
@@ -82,7 +65,10 @@
           Launch an asteroid and tear out planet pieces.
         </span>
 
-        <button id="reset-button">↻ RESTORE EARTH</button>
+        <div class="footer-buttons">
+          <button id="destroy-all-button">☢ DESTROY EARTH</button>
+          <button id="reset-button">↻ RESTORE</button>
+        </div>
       </div>
     </div>
 
