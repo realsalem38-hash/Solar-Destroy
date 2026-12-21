@@ -158,6 +158,7 @@ canvas {
   gap: 8px;
   cursor: pointer;
   transition: .2s;
+  touch-action: manipulation;
 }
 
 .weapon span {
@@ -206,6 +207,7 @@ canvas {
   letter-spacing: 1px;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 #reset-button:active {
