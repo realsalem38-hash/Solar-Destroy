@@ -21,7 +21,7 @@ html, body {
   height: 100%;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at center, #101b2d, #03050b 75%);
+  background: radial-gradient(circle at center, #101827, #03050b 75%);
 }
 
 canvas {
@@ -116,7 +116,7 @@ canvas {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(690px, calc(100% - 24px));
+  width: min(720px, calc(100% - 24px));
   padding: 16px;
   border: 1px solid #526b8844;
   border-radius: 14px;
@@ -197,21 +197,40 @@ canvas {
   color: #8da5bf;
 }
 
-#reset-button {
+.footer-buttons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#reset-button,
+#destroy-all-button {
   padding: 9px 12px;
-  border: 1px solid #536b87;
   border-radius: 6px;
-  background: #1c2c41;
-  color: #d6e7f9;
   font-size: 9px;
-  letter-spacing: 1px;
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation;
 }
 
+#reset-button {
+  border: 1px solid #536b87;
+  background: #1c2c41;
+  color: #d6e7f9;
+}
+
+#destroy-all-button {
+  border: 1px solid #a74435;
+  background: #421b20;
+  color: #ffaaa0;
+}
+
 #reset-button:active {
   background: #315779;
+}
+
+#destroy-all-button:active {
+  background: #762b2b;
 }
 
 #hint {
@@ -344,11 +363,18 @@ canvas {
 
   #weapon-description {
     font-size: 8px;
+    max-width: 110px;
+    line-height: 1.4;
   }
 
-  #reset-button {
-    font-size: 8px;
-    padding: 8px;
+  .footer-buttons {
+    gap: 5px;
+  }
+
+  #reset-button,
+  #destroy-all-button {
+    font-size: 7px;
+    padding: 8px 7px;
   }
 
   #hint {
