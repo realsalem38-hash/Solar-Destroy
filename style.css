@@ -12,16 +12,16 @@ html, body {
   overflow: hidden;
   background: #03050b;
   color: white;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Arial, sans-serif;
   touch-action: none;
 }
 
 #game {
-  position: relative;
   width: 100%;
   height: 100%;
+  position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at center, #101a2b, #03050b 75%);
+  background: radial-gradient(circle at center, #101b2d, #03050b 75%);
 }
 
 canvas {
@@ -35,137 +35,108 @@ canvas {
 
 #topbar {
   position: absolute;
+  z-index: 5;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 5;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: linear-gradient(#03050bdd, transparent);
   pointer-events: none;
 }
 
-.logo {
+.brand {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.logo-icon {
-  font-size: 36px;
-  color: #55c9ff;
+.brand-symbol {
+  font-size: 35px;
+  color: #54c9ff;
 }
 
-.logo strong {
-  display: block;
+.brand h1 {
   font-size: 17px;
   letter-spacing: 3px;
 }
 
-.logo small {
+.brand span {
   display: block;
-  margin-top: 5px;
   font-size: 8px;
-  color: #718ba8;
+  margin-top: 5px;
+  color: #8199b3;
   letter-spacing: 2px;
 }
 
-.status {
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  color: #9eb4cb;
+.online {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #a4b9cf;
 }
 
-.live-dot {
+.online i {
   width: 7px;
   height: 7px;
+  background: #35e99b;
   border-radius: 50%;
-  background: #36e99b;
-  box-shadow: 0 0 10px #36e99b;
+  box-shadow: 0 0 10px #35e99b;
 }
 
-#planet-info {
+#planet-label {
   position: absolute;
   z-index: 4;
-  top: 105px;
+  top: 110px;
   left: 28px;
-  width: 205px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   pointer-events: none;
 }
 
-.info-title {
+#planet-label strong {
   font-size: 23px;
-  font-weight: bold;
-  letter-spacing: 4px;
+  letter-spacing: 5px;
 }
 
-.info-subtitle {
-  margin-top: 5px;
+#planet-label span {
   font-size: 9px;
-  color: #7893b1;
   letter-spacing: 1px;
-}
-
-.health-bar {
-  height: 4px;
-  background: #263347;
-  margin-top: 17px;
-  overflow: hidden;
-  border-radius: 5px;
-}
-
-#health-fill {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #32aaff, #59f2e1);
-  box-shadow: 0 0 12px #32aaff;
-  transition: width .3s;
-}
-
-.health-label {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 9px;
-  color: #8ba3bc;
-}
-
-.health-label strong {
-  color: white;
+  color: #7895b5;
 }
 
 #weapon-panel {
   position: absolute;
   z-index: 6;
+  bottom: 20px;
   left: 50%;
-  bottom: 22px;
   transform: translateX(-50%);
-  width: min(690px, calc(100% - 30px));
-  padding: 17px;
-  border: 1px solid #526b883d;
+  width: min(690px, calc(100% - 24px));
+  padding: 16px;
+  border: 1px solid #526b8844;
   border-radius: 14px;
-  background: linear-gradient(145deg, #101c2beF, #080e19f2);
+  background: linear-gradient(145deg, #101c2bee, #080e19f5);
   backdrop-filter: blur(18px);
   box-shadow: 0 15px 50px #0008;
 }
 
-.panel-heading {
+.panel-header {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #c9d8e9;
   margin-bottom: 13px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c7d8e9;
 }
 
-.panel-indicator {
+.panel-header span:last-child {
+  color: #53caff;
   font-size: 8px;
-  color: #52c8ff;
 }
 
 .weapons {
@@ -175,25 +146,28 @@ canvas {
 }
 
 .weapon {
-  min-width: 0;
-  padding: 11px 3px;
   border: 1px solid #40546d55;
   border-radius: 9px;
   background: #152235;
   color: #9cb1c9;
+  min-width: 0;
+  padding: 11px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 8px;
-  font-weight: bold;
-  letter-spacing: .7px;
   transition: .2s;
 }
 
-.weapon-icon {
+.weapon span {
   font-size: 24px;
+}
+
+.weapon small {
+  font-size: 8px;
+  font-weight: bold;
+  letter-spacing: .5px;
 }
 
 .weapon.active {
@@ -208,25 +182,25 @@ canvas {
 }
 
 .panel-footer {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid #34455a55;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  border-top: 1px solid #34455a55;
+  margin-top: 13px;
+  padding-top: 12px;
 }
 
 #weapon-description {
-  color: #8da5bf;
   font-size: 10px;
+  color: #8da5bf;
 }
 
 #reset-button {
-  border: 1px solid #536b87;
-  background: #1c2c41;
-  border-radius: 6px;
   padding: 9px 12px;
+  border: 1px solid #536b87;
+  border-radius: 6px;
+  background: #1c2c41;
   color: #d6e7f9;
   font-size: 9px;
   letter-spacing: 1px;
@@ -238,14 +212,10 @@ canvas {
   background: #315779;
 }
 
-#crosshair {
-  display: none;
-}
-
 #hint {
   position: absolute;
   z-index: 4;
-  bottom: 185px;
+  bottom: 183px;
   width: 100%;
   text-align: center;
   font-size: 9px;
@@ -260,44 +230,38 @@ canvas {
   top: 47%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: white;
-  background: #071626dd;
-  border: 1px solid #3c9fdc;
   padding: 12px 20px;
+  border: 1px solid #3c9fdc;
   border-radius: 8px;
+  background: #071626dd;
+  color: white;
   font-size: 11px;
   letter-spacing: 1.5px;
   opacity: 0;
   pointer-events: none;
   transition: opacity .25s;
-  text-align: center;
   white-space: nowrap;
+  text-align: center;
 }
 
 #loading {
   position: absolute;
-  inset: 0;
   z-index: 20;
-  background: #03050b;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 15px;
+  align-items: center;
+  gap: 16px;
+  background: #03050b;
   transition: opacity .8s;
 }
 
-.loading-logo {
-  font-size: 25px;
-  letter-spacing: 5px;
+.loading-title {
+  font-size: 24px;
   font-weight: bold;
+  letter-spacing: 5px;
   color: #75d5ff;
-}
-
-#loading span {
-  font-size: 9px;
-  letter-spacing: 2px;
-  color: #718ba8;
 }
 
 .loading-bar {
@@ -314,6 +278,12 @@ canvas {
   animation: load 1s infinite alternate;
 }
 
+#loading span {
+  font-size: 9px;
+  color: #718ba8;
+  letter-spacing: 2px;
+}
+
 @keyframes load {
   from { transform: translateX(-100%); }
   to { transform: translateX(250%); }
@@ -324,29 +294,28 @@ canvas {
     padding: 16px;
   }
 
-  .logo-icon {
+  .brand-symbol {
     font-size: 27px;
   }
 
-  .logo strong {
+  .brand h1 {
     font-size: 13px;
   }
 
-  .logo small {
+  .brand span {
     font-size: 7px;
   }
 
-  .status {
+  .online {
     font-size: 7px;
   }
 
-  #planet-info {
+  #planet-label {
     top: 85px;
     left: 16px;
-    width: 160px;
   }
 
-  .info-title {
+  #planet-label strong {
     font-size: 19px;
   }
 
@@ -357,15 +326,18 @@ canvas {
 
   .weapon {
     padding: 10px 1px;
-    font-size: 7px;
   }
 
-  .weapon-icon {
+  .weapon span {
     font-size: 21px;
   }
 
-  .panel-heading {
-    font-size: 9px;
+  .weapon small {
+    font-size: 7px;
+  }
+
+  .panel-header {
+    font-size: 8px;
   }
 
   #weapon-description {
