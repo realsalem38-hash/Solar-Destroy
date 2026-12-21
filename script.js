@@ -2,11 +2,19 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-// ============================================
-// SOLAR DESTROY - DESTRUCTION ENGINE
-// ============================================
+// ==========================================
+// SOLAR DESTROY - OPTIMIZED DESTRUCTION ENGINE
+// ==========================================
 
 const game = document.getElementById("game");
+
+const RADIUS = 2.2;
+const INNER_RADIUS = 1.86;
+
+const MAX_FRAGMENTS = 48;
+const MAX_EFFECTS = 30;
+const MAX_PARTICLES = 35;
+const MAX_CHUNKS_PER_IMPACT = 8;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x03050b);
@@ -33,11 +41,14 @@ renderer.toneMappingExposure = 1.15;
 
 game.appendChild(renderer.domElement);
 
-// ============================================
+// ==========================================
 // CAMERA
-// ============================================
+// ==========================================
 
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = new OrbitControls(
+  camera,
+  renderer.domElement
+);
 
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
@@ -47,28 +58,41 @@ controls.maxDistance = 12;
 controls.rotateSpeed = 0.65;
 controls.zoomSpeed = 0.8;
 
-// ============================================
-// LIGHTS
-// ============================================
+// ==========================================
+// LIGHTING
+// ==========================================
 
-scene.add(new THREE.AmbientLight(0x7185ad, 0.65));
+scene.add(
+  new THREE.AmbientLight(0x7185ad, 0.65)
+);
 
-const sun = new THREE.DirectionalLight(0xffefd7, 3.2);
+const sun = new THREE.DirectionalLight(
+  0xffefd7,
+  3.2
+);
+
 sun.position.set(-5, 3, 6);
 scene.add(sun);
 
-const blueLight = new THREE.PointLight(0x176aff, 2, 20);
+const blueLight = new THREE.PointLight(
+  0x176aff,
+  2,
+  20
+);
+
 blueLight.position.set(5, -3, -4);
 scene.add(blueLight);
 
-// ============================================
+// ==========================================
 // SPACE
-// ============================================
+// ==========================================
 
 function createStars() {
+
   const positions = [];
 
-  for (let i = 0; i < 3500; i++) {
+  for (let i = 0; i < 2200; i++) {
+
     const radius = 40 + Math.random() * 70;
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
@@ -87,50 +111,33 @@ function createStars() {
     new THREE.Float32BufferAttribute(positions, 3)
   );
 
+  const material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.11,
+    transparent: true,
+    opacity: 0.85
+  });
+
   const stars = new THREE.Points(
     geometry,
-    new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 0.11,
-      transparent: true,
-      opacity: 0.85
-    })
+    material
   );
 
   scene.add(stars);
+
   return stars;
 }
 
 const stars = createStars();
 
-// ============================================
-// PLANET CONFIGURATION
-// ============================================
+// ==========================================
+// PLANET
+// ==========================================
 
-const RADIUS = 2.2;
 const planet = new THREE.Group();
-
 scene.add(planet);
 
 const textureLoader = new THREE.TextureLoader();
-
-let earthTexture = null;
-let cloudTexture = null;
-let planetReady = false;
-
-const pieces = [];
-const fragments = [];
-const effects = [];
-const craters = [];
-
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-let selectedWeapon = "asteroid";
-
-// ============================================
-// MATERIALS
-// ============================================
 
 const surfaceMaterial = new THREE.MeshStandardMaterial({
   color: 0xffffff,
@@ -139,79 +146,38 @@ const surfaceMaterial = new THREE.MeshStandardMaterial({
 });
 
 const wallMaterial = new THREE.MeshStandardMaterial({
-  color: 0x49372f,
-  roughness: 1,
-  emissive: 0x3a1308,
-  emissiveIntensity: 0.45,
+  color: 0x65331f,
+  roughness: 0.95,
+  emissive: 0x571700,
+  emissiveIntensity: 0.65,
   side: THREE.DoubleSide
 });
 
-// ============================================
-// EARTH INNER LAYERS
-// ============================================
+const pieces = [];
+const fragments = [];
+const effects = [];
 
-function createInnerLayers() {
+let surfaceMesh = null;
+let innerLayers = null;
+let earthTexture = null;
+let cloudTexture = null;
 
-  // Mantle
-  const mantle = new THREE.Mesh(
-    new THREE.SphereGeometry(1.91, 64, 64),
-    new THREE.MeshStandardMaterial({
-      color: 0x963b1b,
-      roughness: 0.85,
-      emissive: 0x481000,
-      emissiveIntensity: 0.65
-    })
-  );
+let planetReady = false;
+let selectedWeapon = "asteroid";
 
-  planet.add(mantle);
-
-  // Outer core
-  const outerCore = new THREE.Mesh(
-    new THREE.SphereGeometry(1.48, 64, 64),
-    new THREE.MeshStandardMaterial({
-      color: 0xff681c,
-      roughness: 0.55,
-      emissive: 0xff3000,
-      emissiveIntensity: 1.5
-    })
-  );
-
-  planet.add(outerCore);
-
-  // Inner core
-  const innerCore = new THREE.Mesh(
-    new THREE.SphereGeometry(0.94, 48, 48),
-    new THREE.MeshStandardMaterial({
-      color: 0xffc34d,
-      roughness: 0.35,
-      emissive: 0xff8b00,
-      emissiveIntensity: 2.1
-    })
-  );
-
-  planet.add(innerCore);
-
-  // Core light
-  const coreLight = new THREE.PointLight(
-    0xff4800,
-    2.5,
-    7
-  );
-
-  planet.add(coreLight);
-
-  return { mantle, outerCore, innerCore, coreLight };
-}
-
-let innerLayers;
-
-// ============================================
+// ==========================================
 // ATMOSPHERE
-// ============================================
+// ==========================================
 
 const atmosphere = new THREE.Mesh(
-  new THREE.SphereGeometry(RADIUS * 1.09, 64, 64),
+  new THREE.SphereGeometry(
+    RADIUS * 1.09,
+    48,
+    48
+  ),
+
   new THREE.ShaderMaterial({
+
     uniforms: {
       glowColor: {
         value: new THREE.Color(0x278dff)
@@ -263,12 +229,17 @@ const atmosphere = new THREE.Mesh(
 
 planet.add(atmosphere);
 
-// ============================================
+// ==========================================
 // CLOUDS
-// ============================================
+// ==========================================
 
 const clouds = new THREE.Mesh(
-  new THREE.SphereGeometry(RADIUS * 1.007, 64, 64),
+  new THREE.SphereGeometry(
+    RADIUS * 1.007,
+    48,
+    48
+  ),
+
   new THREE.MeshStandardMaterial({
     color: 0xffffff,
     transparent: true,
@@ -279,22 +250,106 @@ const clouds = new THREE.Mesh(
 
 planet.add(clouds);
 
-// ============================================
+// ==========================================
+// INNER PLANET LAYERS
+// ==========================================
+
+function createInnerLayers() {
+
+  const mantle = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      1.91,
+      40,
+      40
+    ),
+
+    new THREE.MeshStandardMaterial({
+      color: 0x963b1b,
+      roughness: 0.85,
+      emissive: 0x481000,
+      emissiveIntensity: 0.65
+    })
+  );
+
+  planet.add(mantle);
+
+  const outerCore = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      1.48,
+      40,
+      40
+    ),
+
+    new THREE.MeshStandardMaterial({
+      color: 0xff681c,
+      roughness: 0.55,
+      emissive: 0xff3000,
+      emissiveIntensity: 1.5
+    })
+  );
+
+  planet.add(outerCore);
+
+  const innerCore = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      0.94,
+      32,
+      32
+    ),
+
+    new THREE.MeshStandardMaterial({
+      color: 0xffc34d,
+      roughness: 0.35,
+      emissive: 0xff8b00,
+      emissiveIntensity: 2.1
+    })
+  );
+
+  planet.add(innerCore);
+
+  const coreLight = new THREE.PointLight(
+    0xff4800,
+    2.5,
+    7
+  );
+
+  planet.add(coreLight);
+
+  return {
+    mantle,
+    outerCore,
+    innerCore,
+    coreLight
+  };
+}
+
+// ==========================================
 // TEXTURES
-// ============================================
+// ==========================================
 
 function loadTexture(url) {
+
   return new Promise((resolve, reject) => {
-    textureLoader.load(url, resolve, undefined, reject);
+
+    textureLoader.load(
+      url,
+      resolve,
+      undefined,
+      reject
+    );
+
   });
 }
 
 async function loadTextures() {
+
   try {
+
     const [earth, cloud] = await Promise.all([
       loadTexture(
         "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg"
       ),
+
       loadTexture(
         "https://threejs.org/examples/textures/planets/earth_clouds_1024.png"
       )
@@ -313,151 +368,85 @@ async function loadTextures() {
     clouds.material.needsUpdate = true;
 
   } catch (error) {
+
     console.warn("Texture loading failed:", error);
-    showNotification("USING DEFAULT EARTH TEXTURES");
+
+    showNotification("USING DEFAULT TEXTURES");
+
   }
 
   buildPlanet();
 }
 
-// ============================================
-// GEOMETRY: REAL PLANET FRAGMENTS
-// ============================================
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
 
-function makeTriangleGeometry(vertices, uvs) {
-  const geometry = new THREE.BufferGeometry();
+let notificationTimer;
 
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(vertices, 3)
+function showNotification(message) {
+
+  const element = document.getElementById(
+    "notification"
   );
 
-  geometry.setAttribute(
-    "uv",
-    new THREE.Float32BufferAttribute(uvs, 2)
-  );
+  element.textContent = message;
+  element.style.opacity = "1";
 
-  geometry.computeVertexNormals();
+  clearTimeout(notificationTimer);
 
-  return geometry;
+  notificationTimer = setTimeout(() => {
+    element.style.opacity = "0";
+  }, 1600);
 }
 
-function makeSolidPiece(a, b, c, uvA, uvB, uvC) {
+function hideLoading() {
 
-  const group = new THREE.Group();
-
-  const innerRadius = RADIUS - 0.34;
-
-  const ai = a.clone().normalize().multiplyScalar(innerRadius);
-  const bi = b.clone().normalize().multiplyScalar(innerRadius);
-  const ci = c.clone().normalize().multiplyScalar(innerRadius);
-
-  // Outer textured surface
-  const outerGeometry = makeTriangleGeometry(
-    [
-      ...a.toArray(),
-      ...b.toArray(),
-      ...c.toArray()
-    ],
-    [
-      uvA.x, uvA.y,
-      uvB.x, uvB.y,
-      uvC.x, uvC.y
-    ]
+  const loading = document.getElementById(
+    "loading"
   );
 
-  const outerMesh = new THREE.Mesh(
-    outerGeometry,
-    surfaceMaterial
-  );
+  loading.style.opacity = "0";
 
-  outerMesh.userData.pieceGroup = group;
-  group.add(outerMesh);
-
-  // Inner face and side walls
-  const sideVertices = [];
-  const sideUVs = [];
-
-  function addTriangle(p1, p2, p3) {
-    sideVertices.push(
-      ...p1.toArray(),
-      ...p2.toArray(),
-      ...p3.toArray()
-    );
-
-    sideUVs.push(
-      0, 0,
-      1, 0,
-      1, 1
-    );
-  }
-
-  // Inner face
-  addTriangle(ai, ci, bi);
-
-  // Three side walls
-  addTriangle(a, b, bi);
-  addTriangle(a, bi, ai);
-
-  addTriangle(b, c, ci);
-  addTriangle(b, ci, bi);
-
-  addTriangle(c, a, ai);
-  addTriangle(c, ai, ci);
-
-  const sideGeometry = makeTriangleGeometry(
-    sideVertices,
-    sideUVs
-  );
-
-  const sideMesh = new THREE.Mesh(
-    sideGeometry,
-    wallMaterial
-  );
-
-  group.add(sideMesh);
-
-  const center = a.clone()
-    .add(b)
-    .add(c)
-    .divideScalar(3);
-
-  group.userData.center = center;
-  group.userData.removed = false;
-  group.userData.outerMesh = outerMesh;
-
-  return group;
+  setTimeout(() => {
+    loading.style.display = "none";
+  }, 900);
 }
 
-// ============================================
-// BUILD PLANET
-// ============================================
+// ==========================================
+// GEOMETRY DISPOSAL
+// ==========================================
 
 function disposeObject(object) {
-  object.traverse(child => {
-    if (child.geometry) child.geometry.dispose();
 
-    if (child.material) {
-      if (Array.isArray(child.material)) {
-        child.material.forEach(m => m.dispose());
-      } else {
-        child.material.dispose();
-      }
+  object.traverse(child => {
+
+    if (child.geometry) {
+      child.geometry.dispose();
     }
+
+    // Shared materials are deliberately preserved.
   });
 }
 
+// ==========================================
+// BUILD PLANET GEOMETRY
+// ==========================================
+
 function buildPlanet() {
 
-  // Remove old geometry
-  for (const piece of pieces) {
-    planet.remove(piece);
-    disposeObject(piece);
+  if (surfaceMesh) {
+
+    planet.remove(surfaceMesh);
+    disposeObject(surfaceMesh);
+
+    surfaceMesh = null;
   }
 
   pieces.length = 0;
 
   if (innerLayers) {
+
     planet.remove(innerLayers.mantle);
     planet.remove(innerLayers.outerCore);
     planet.remove(innerLayers.innerCore);
@@ -466,10 +455,10 @@ function buildPlanet() {
 
   innerLayers = createInnerLayers();
 
-  // 320 independent triangular surface pieces
+  // Detail 2 = 320 triangular surface cells.
   const base = new THREE.IcosahedronGeometry(
     RADIUS,
-    3
+    2
   ).toNonIndexed();
 
   const positions = base.attributes.position;
@@ -507,292 +496,570 @@ function buildPlanet() {
       i + 2
     );
 
-    const piece = makeSolidPiece(
-      a, b, c,
-      uvA, uvB, uvC
-    );
-
-    planet.add(piece);
-    pieces.push(piece);
+    pieces.push({
+      a,
+      b,
+      c,
+      uvA,
+      uvB,
+      uvC,
+      removed: false
+    });
   }
 
   base.dispose();
+
+  rebuildSurface();
 
   planetReady = true;
 
   hideLoading();
 
-  showNotification("EARTH GEOMETRY INITIALIZED");
+  showNotification("EARTH READY");
 }
 
-// ============================================
-// NOTIFICATIONS
-// ============================================
+// ==========================================
+// REBUILD SURFACE AS ONE MESH
+// ==========================================
 
-let notificationTimer;
+function rebuildSurface() {
 
-function showNotification(message) {
-  const element = document.getElementById("notification");
+  if (surfaceMesh) {
 
-  element.textContent = message;
-  element.style.opacity = "1";
+    planet.remove(surfaceMesh);
+    disposeObject(surfaceMesh);
 
-  clearTimeout(notificationTimer);
+    surfaceMesh = null;
+  }
 
-  notificationTimer = setTimeout(() => {
-    element.style.opacity = "0";
-  }, 1600);
+  const vertices = [];
+  const textureUVs = [];
+
+  for (const piece of pieces) {
+
+    if (piece.removed) continue;
+
+    vertices.push(
+      ...piece.a.toArray(),
+      ...piece.b.toArray(),
+      ...piece.c.toArray()
+    );
+
+    textureUVs.push(
+      piece.uvA.x,
+      piece.uvA.y,
+
+      piece.uvB.x,
+      piece.uvB.y,
+
+      piece.uvC.x,
+      piece.uvC.y
+    );
+  }
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      vertices,
+      3
+    )
+  );
+
+  geometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(
+      textureUVs,
+      2
+    )
+  );
+
+  geometry.computeVertexNormals();
+
+  surfaceMesh = new THREE.Mesh(
+    geometry,
+    surfaceMaterial
+  );
+
+  surfaceMesh.frustumCulled = true;
+
+  planet.add(surfaceMesh);
 }
 
-function hideLoading() {
-  const loading = document.getElementById("loading");
+// ==========================================
+// EFFECT LIMIT
+// ==========================================
 
-  loading.style.opacity = "0";
+function addEffect(effect) {
 
-  setTimeout(() => {
-    loading.style.display = "none";
-  }, 900);
+  while (effects.length >= MAX_EFFECTS) {
+
+    const old = effects.shift();
+
+    if (old.mesh) {
+      scene.remove(old.mesh);
+      disposeObject(old.mesh);
+    }
+  }
+
+  effects.push(effect);
 }
 
-// ============================================
-// WEAPON SELECTION
-// ============================================
+// ==========================================
+// PARTICLE EXPLOSION - ONE DRAW CALL
+// ==========================================
 
-const descriptions = {
-  asteroid: "Launch an asteroid and tear out planet pieces.",
-  laser: "Burn through the planetary surface.",
-  nuke: "Massive explosion with a wide destruction radius.",
-  region: "Remove a large region of the planet.",
-  disintegrate: "Disintegrate a large amount of matter."
-};
+function createExplosion(
+  position,
+  color,
+  count = MAX_PARTICLES,
+  power = 1
+) {
 
-document.querySelectorAll(".weapon").forEach(button => {
-  button.addEventListener("click", () => {
+  count = Math.min(count, MAX_PARTICLES);
 
-    document.querySelectorAll(".weapon").forEach(b => {
-      b.classList.remove("active");
-    });
+  const geometry = new THREE.BufferGeometry();
 
-    button.classList.add("active");
-
-    selectedWeapon = button.dataset.weapon;
-
-    document.getElementById(
-      "weapon-description"
-    ).textContent = descriptions[selectedWeapon];
-  });
-});
-
-// ============================================
-// EXPLOSION
-// ============================================
-
-function createExplosion(position, color, count = 65, power = 1) {
-
-  const group = new THREE.Group();
-  group.position.copy(position);
-
-  scene.add(group);
-
-  const particles = [];
+  const positions = [];
+  const velocities = [];
 
   for (let i = 0; i < count; i++) {
 
-    const mesh = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(
-        0.025 + Math.random() * 0.045,
-        0
-      ),
-      new THREE.MeshBasicMaterial({
-        color
-      })
-    );
-
-    group.add(mesh);
+    positions.push(0, 0, 0);
 
     const velocity = new THREE.Vector3(
       Math.random() - 0.5,
       Math.random() - 0.5,
       Math.random() - 0.5
     ).normalize().multiplyScalar(
-      (0.5 + Math.random() * 2.5) * power
+      (0.5 + Math.random() * 2) * power
     );
 
-    particles.push({ mesh, velocity });
+    velocities.push(velocity);
   }
 
-  effects.push({
-    type: "explosion",
-    group,
-    particles,
-    life: 1.5,
-    maxLife: 1.5
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      positions,
+      3
+    )
+  );
+
+  const material = new THREE.PointsMaterial({
+    color,
+    size: 0.09,
+    transparent: true,
+    opacity: 1,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  const particles = new THREE.Points(
+    geometry,
+    material
+  );
+
+  particles.position.copy(position);
+
+  scene.add(particles);
+
+  addEffect({
+    type: "particles",
+    mesh: particles,
+    velocities,
+    life: 1.3,
+    maxLife: 1.3
   });
 }
+
+// ==========================================
+// FLASH
+// ==========================================
 
 function createFlash(position, color, size) {
 
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(size, 24, 24),
+    new THREE.SphereGeometry(
+      size,
+      12,
+      12
+    ),
+
     new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     })
   );
 
   mesh.position.copy(position);
+
   scene.add(mesh);
 
-  effects.push({
+  addEffect({
     type: "flash",
     mesh,
-    life: 0.4,
-    maxLife: 0.4
+    life: 0.35,
+    maxLife: 0.35
   });
 }
+
+// ==========================================
+// SHOCKWAVE
+// ==========================================
 
 function createShockwave(position, color, size) {
 
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 32, 32),
+    new THREE.SphereGeometry(
+      1,
+      12,
+      12
+    ),
+
     new THREE.MeshBasicMaterial({
       color,
       wireframe: true,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.65
     })
   );
 
   mesh.position.copy(position);
-  mesh.scale.setScalar(0.1);
 
   scene.add(mesh);
 
-  effects.push({
+  addEffect({
     type: "shockwave",
     mesh,
     size,
-    life: 0.9,
-    maxLife: 0.9
+    life: 0.65,
+    maxLife: 0.65
   });
 }
 
-// ============================================
-// REMOVE ACTUAL GEOMETRY
-// ============================================
+// ==========================================
+// REMOVE OLD FRAGMENTS
+// ==========================================
 
-function removePlanetPieces(localPoint, radius, power, color) {
+function enforceFragmentLimit() {
 
-  if (!planetReady) return 0;
+  while (fragments.length > MAX_FRAGMENTS) {
+
+    const old = fragments.shift();
+
+    scene.remove(old.mesh);
+
+    disposeObject(old.mesh);
+  }
+}
+
+// ==========================================
+// CREATE FRAGMENT BATCH
+// ==========================================
+
+function createFragmentBatch(batch, center) {
+
+  const outerVertices = [];
+  const outerUVs = [];
+
+  const innerVertices = [];
+  const innerUVs = [];
+
+  function worldVertex(vertex) {
+
+    return vertex.clone()
+      .applyMatrix4(planet.matrixWorld)
+      .sub(center);
+  }
+
+  function addInnerTriangle(a, b, c) {
+
+    innerVertices.push(
+      ...a.toArray(),
+      ...b.toArray(),
+      ...c.toArray()
+    );
+
+    innerUVs.push(
+      0, 0,
+      1, 0,
+      1, 1
+    );
+  }
+
+  for (const piece of batch) {
+
+    const a = worldVertex(piece.a);
+    const b = worldVertex(piece.b);
+    const c = worldVertex(piece.c);
+
+    outerVertices.push(
+      ...a.toArray(),
+      ...b.toArray(),
+      ...c.toArray()
+    );
+
+    outerUVs.push(
+      piece.uvA.x, piece.uvA.y,
+      piece.uvB.x, piece.uvB.y,
+      piece.uvC.x, piece.uvC.y
+    );
+
+    const ai = worldVertex(
+      piece.a.clone()
+        .normalize()
+        .multiplyScalar(INNER_RADIUS)
+    );
+
+    const bi = worldVertex(
+      piece.b.clone()
+        .normalize()
+        .multiplyScalar(INNER_RADIUS)
+    );
+
+    const ci = worldVertex(
+      piece.c.clone()
+        .normalize()
+        .multiplyScalar(INNER_RADIUS)
+    );
+
+    // Inner face
+    addInnerTriangle(ai, ci, bi);
+
+    // Side walls
+    addInnerTriangle(a, b, bi);
+    addInnerTriangle(a, bi, ai);
+
+    addInnerTriangle(b, c, ci);
+    addInnerTriangle(b, ci, bi);
+
+    addInnerTriangle(c, a, ai);
+    addInnerTriangle(c, ai, ci);
+  }
+
+  const group = new THREE.Group();
+
+  group.position.copy(center);
+
+  // Textured outer surface
+  const outerGeometry = new THREE.BufferGeometry();
+
+  outerGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      outerVertices,
+      3
+    )
+  );
+
+  outerGeometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(
+      outerUVs,
+      2
+    )
+  );
+
+  outerGeometry.computeVertexNormals();
+
+  const outerMesh = new THREE.Mesh(
+    outerGeometry,
+    surfaceMaterial
+  );
+
+  group.add(outerMesh);
+
+  // Rocky inner surface
+  const innerGeometry = new THREE.BufferGeometry();
+
+  innerGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      innerVertices,
+      3
+    )
+  );
+
+  innerGeometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(
+      innerUVs,
+      2
+    )
+  );
+
+  innerGeometry.computeVertexNormals();
+
+  const innerMesh = new THREE.Mesh(
+    innerGeometry,
+    wallMaterial
+  );
+
+  group.add(innerMesh);
+
+  scene.add(group);
+
+  const direction = center.clone()
+    .sub(planet.getWorldPosition(new THREE.Vector3()))
+    .normalize();
+
+  const velocity = direction.multiplyScalar(
+    0.8 + Math.random() * 1.3
+  );
+
+  velocity.add(
+    new THREE.Vector3(
+      (Math.random() - 0.5) * 0.5,
+      (Math.random() - 0.5) * 0.5,
+      (Math.random() - 0.5) * 0.5
+    )
+  );
+
+  const angularVelocity = new THREE.Vector3(
+    (Math.random() - 0.5) * 3,
+    (Math.random() - 0.5) * 3,
+    (Math.random() - 0.5) * 3
+  );
+
+  fragments.push({
+    mesh: group,
+    velocity,
+    angularVelocity
+  });
+
+  enforceFragmentLimit();
+}
+
+// ==========================================
+// REAL GEOMETRY DESTRUCTION
+// ==========================================
+
+function removePlanetPieces(
+  localPoint,
+  radius,
+  power,
+  color
+) {
+
+  if (!planetReady || !surfaceMesh) return 0;
 
   const normal = localPoint.clone().normalize();
 
   const selected = [];
 
+  // Find affected triangles.
   for (const piece of pieces) {
 
-    if (piece.userData.removed) continue;
+    if (piece.removed) continue;
 
-    const direction = piece.userData.center.clone().normalize();
+    const center = piece.a.clone()
+      .add(piece.b)
+      .add(piece.c)
+      .divideScalar(3);
 
-    const angle = normal.angleTo(direction);
-
-    const distance = angle * RADIUS;
+    const distance =
+      normal.angleTo(center.normalize()) * RADIUS;
 
     if (distance < radius) {
-      selected.push({
-        piece,
-        distance
-      });
+      selected.push(piece);
     }
   }
 
-  let removedCount = 0;
-
-  for (const item of selected) {
-
-    const piece = item.piece;
-
-    piece.userData.removed = true;
-
-    planet.updateMatrixWorld(true);
-
-    // Preserve world transform when detaching.
-    piece.updateWorldMatrix(true, true);
-
-    const worldPosition = new THREE.Vector3();
-    const worldQuaternion = new THREE.Quaternion();
-    const worldScale = new THREE.Vector3();
-
-    piece.matrixWorld.decompose(
-      worldPosition,
-      worldQuaternion,
-      worldScale
-    );
-
-    planet.remove(piece);
-    scene.add(piece);
-
-    piece.position.copy(worldPosition);
-    piece.quaternion.copy(worldQuaternion);
-    piece.scale.copy(worldScale);
-
-    // Physics in zero gravity.
-    const direction = worldPosition.clone()
-      .sub(planet.getWorldPosition(new THREE.Vector3()))
-      .normalize();
-
-    const random = new THREE.Vector3(
-      Math.random() - 0.5,
-      Math.random() - 0.5,
-      Math.random() - 0.5
-    ).multiplyScalar(0.65);
-
-    const velocity = direction.multiplyScalar(
-      power * (0.7 + Math.random() * 0.7)
-    ).add(random);
-
-    const angularVelocity = new THREE.Vector3(
-      (Math.random() - 0.5) * 4,
-      (Math.random() - 0.5) * 4,
-      (Math.random() - 0.5) * 4
-    );
-
-    fragments.push({
-      mesh: piece,
-      velocity,
-      angularVelocity,
-      life: 100000
-    });
-
-    removedCount++;
+  if (selected.length === 0) {
+    showNotification("ALREADY DESTROYED");
+    return 0;
   }
 
-  if (removedCount > 0) {
-    const worldPoint = planet.localToWorld(
-      localPoint.clone()
-    );
+  planet.updateMatrixWorld(true);
 
-    createExplosion(
-      worldPoint,
-      color,
-      Math.min(removedCount * 2, 140),
-      1.2
-    );
-
-    createFlash(worldPoint, color, 0.65);
-    createShockwave(worldPoint, color, radius * 2.2);
+  // Actually remove the triangles.
+  for (const piece of selected) {
+    piece.removed = true;
   }
 
-  return removedCount;
+  // Rebuild the remaining surface.
+  rebuildSurface();
+
+  // Split affected triangles into a few batches.
+  const chunkCount = Math.min(
+    MAX_CHUNKS_PER_IMPACT,
+    selected.length
+  );
+
+  const batches = Array.from(
+    { length: chunkCount },
+    () => []
+  );
+
+  selected.forEach((piece, index) => {
+    batches[index % chunkCount].push(piece);
+  });
+
+  // Create physical fragments.
+  for (const batch of batches) {
+
+    const center = new THREE.Vector3();
+
+    let vertexCount = 0;
+
+    for (const piece of batch) {
+
+      for (const vertex of [
+        piece.a,
+        piece.b,
+        piece.c
+      ]) {
+
+        center.add(
+          vertex.clone().applyMatrix4(
+            planet.matrixWorld
+          )
+        );
+
+        vertexCount++;
+      }
+    }
+
+    center.divideScalar(vertexCount);
+
+    createFragmentBatch(batch, center);
+  }
+
+  // Visual impact effects.
+  const worldPoint = planet.localToWorld(
+    localPoint.clone()
+  );
+
+  createExplosion(
+    worldPoint,
+    color,
+    MAX_PARTICLES,
+    power
+  );
+
+  createFlash(
+    worldPoint,
+    color,
+    0.35
+  );
+
+  createShockwave(
+    worldPoint,
+    color,
+    radius * 2
+  );
+
+  return selected.length;
 }
 
-// ============================================
-// WEAPONS
-// ============================================
+// ==========================================
+// ASTEROID
+// ==========================================
 
 function fireAsteroid(localPoint) {
 
@@ -801,7 +1068,11 @@ function fireAsteroid(localPoint) {
   );
 
   const direction = worldPoint.clone()
-    .sub(planet.getWorldPosition(new THREE.Vector3()))
+    .sub(
+      planet.getWorldPosition(
+        new THREE.Vector3()
+      )
+    )
     .normalize();
 
   const start = worldPoint.clone().add(
@@ -809,7 +1080,11 @@ function fireAsteroid(localPoint) {
   );
 
   const asteroid = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.22, 2),
+    new THREE.IcosahedronGeometry(
+      0.20,
+      1
+    ),
+
     new THREE.MeshStandardMaterial({
       color: 0x77716a,
       roughness: 1,
@@ -819,12 +1094,17 @@ function fireAsteroid(localPoint) {
 
   asteroid.position.copy(start);
 
-  const light = new THREE.PointLight(0xff6b20, 3, 2);
+  const light = new THREE.PointLight(
+    0xff6b20,
+    2,
+    2
+  );
+
   asteroid.add(light);
 
   scene.add(asteroid);
 
-  effects.push({
+  addEffect({
     type: "projectile",
     mesh: asteroid,
     start,
@@ -837,6 +1117,10 @@ function fireAsteroid(localPoint) {
   showNotification("ASTEROID INCOMING");
 }
 
+// ==========================================
+// LASER
+// ==========================================
+
 function fireLaser(localPoint) {
 
   const worldPoint = planet.localToWorld(
@@ -844,20 +1128,26 @@ function fireLaser(localPoint) {
   );
 
   const direction = worldPoint.clone()
-    .sub(planet.getWorldPosition(new THREE.Vector3()))
+    .sub(
+      planet.getWorldPosition(
+        new THREE.Vector3()
+      )
+    )
     .normalize();
 
   const start = worldPoint.clone().add(
     direction.multiplyScalar(5)
   );
 
-  const geometry = new THREE.BufferGeometry().setFromPoints([
-    start,
-    worldPoint
-  ]);
+  const geometry = new THREE.BufferGeometry()
+    .setFromPoints([
+      start,
+      worldPoint
+    ]);
 
   const beam = new THREE.Line(
     geometry,
+
     new THREE.LineBasicMaterial({
       color: 0x30eaff,
       transparent: true,
@@ -867,48 +1157,58 @@ function fireLaser(localPoint) {
 
   scene.add(beam);
 
-  effects.push({
+  addEffect({
     type: "laser",
     mesh: beam,
-    life: 0.25,
-    maxLife: 0.25
+    life: 0.22,
+    maxLife: 0.22
   });
-
-  createFlash(worldPoint, 0x27eaff, 0.4);
 
   removePlanetPieces(
     localPoint,
-    0.20,
-    2.2,
+    0.22,
+    2,
     0x28cfff
   );
 
   showNotification("LASER IMPACT");
 }
 
+// ==========================================
+// NUCLEAR WEAPON
+// ==========================================
+
 function fireNuke(localPoint) {
 
   removePlanetPieces(
     localPoint,
-    0.78,
-    3.2,
+    0.75,
+    3,
     0xff7424
   );
 
   showNotification("NUCLEAR DETONATION");
 }
 
+// ==========================================
+// REGION WEAPON
+// ==========================================
+
 function destroyRegion(localPoint) {
 
   removePlanetPieces(
     localPoint,
-    0.53,
+    0.52,
     2.3,
     0xff5125
   );
 
   showNotification("REGIONAL DESTRUCTION");
 }
+
+// ==========================================
+// DISINTEGRATION
+// ==========================================
 
 function disintegrate(localPoint) {
 
@@ -921,6 +1221,10 @@ function disintegrate(localPoint) {
 
   showNotification("MATTER DISINTEGRATED");
 }
+
+// ==========================================
+// ATTACK
+// ==========================================
 
 function attack(localPoint) {
 
@@ -950,78 +1254,133 @@ function attack(localPoint) {
   }
 }
 
-// ============================================
-// POINTER INPUT
-// ============================================
+// ==========================================
+// WEAPON SELECTION
+// ==========================================
+
+const descriptions = {
+
+  asteroid:
+    "Launch an asteroid and tear out planet pieces.",
+
+  laser:
+    "Burn through the planetary surface.",
+
+  nuke:
+    "Massive explosion with a wide destruction radius.",
+
+  region:
+    "Remove a large region of the planet.",
+
+  disintegrate:
+    "Disintegrate a large amount of matter."
+};
+
+document.querySelectorAll(".weapon").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".weapon").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    selectedWeapon = button.dataset.weapon;
+
+    document.getElementById(
+      "weapon-description"
+    ).textContent = descriptions[selectedWeapon];
+
+  });
+
+});
+
+// ==========================================
+// POINTER / RAYCASTER
+// ==========================================
 
 let pointerStart = null;
 
-renderer.domElement.addEventListener("pointerdown", event => {
-  if (event.button !== 0) return;
+renderer.domElement.addEventListener(
+  "pointerdown",
+  event => {
 
-  pointerStart = {
-    x: event.clientX,
-    y: event.clientY
-  };
-});
+    if (event.button !== 0) return;
 
-renderer.domElement.addEventListener("pointerup", event => {
+    pointerStart = {
+      x: event.clientX,
+      y: event.clientY
+    };
 
-  if (!pointerStart) return;
-
-  const dx = event.clientX - pointerStart.x;
-  const dy = event.clientY - pointerStart.y;
-
-  const moved = Math.sqrt(dx * dx + dy * dy);
-
-  pointerStart = null;
-
-  // A drag rotates the camera, it is not an attack.
-  if (moved > 7) return;
-
-  pointer.x = (event.clientX / innerWidth) * 2 - 1;
-  pointer.y = -(event.clientY / innerHeight) * 2 + 1;
-
-  raycaster.setFromCamera(pointer, camera);
-
-  // Only the remaining planet surface can be attacked.
-  const surfaceMeshes = [];
-
-  for (const piece of pieces) {
-    if (!piece.userData.removed) {
-      surfaceMeshes.push(piece.userData.outerMesh);
-    }
   }
+);
 
-  const hits = raycaster.intersectObjects(
-    surfaceMeshes,
-    false
-  );
+renderer.domElement.addEventListener(
+  "pointerup",
+  event => {
 
-  if (hits.length === 0) return;
+    if (!pointerStart) return;
 
-  const localPoint = planet.worldToLocal(
-    hits[0].point.clone()
-  );
+    const dx = event.clientX - pointerStart.x;
+    const dy = event.clientY - pointerStart.y;
 
-  attack(localPoint);
-});
+    const moved = Math.sqrt(
+      dx * dx + dy * dy
+    );
 
-// ============================================
+    pointerStart = null;
+
+    // Ignore camera drags.
+    if (moved > 7) return;
+
+    if (!surfaceMesh) return;
+
+    pointer.x =
+      (event.clientX / innerWidth) * 2 - 1;
+
+    pointer.y =
+      -(event.clientY / innerHeight) * 2 + 1;
+
+    raycaster.setFromCamera(
+      pointer,
+      camera
+    );
+
+    const hits = raycaster.intersectObject(
+      surfaceMesh,
+      false
+    );
+
+    if (!hits.length) return;
+
+    const localPoint = planet.worldToLocal(
+      hits[0].point.clone()
+    );
+
+    attack(localPoint);
+
+  }
+);
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+// ==========================================
 // FRAGMENT PHYSICS
-// ============================================
+// ==========================================
 
 function updateFragments(delta) {
 
-  for (let i = fragments.length - 1; i >= 0; i--) {
+  for (const fragment of fragments) {
 
-    const fragment = fragments[i];
-
+    // Zero gravity movement.
     fragment.mesh.position.addScaledVector(
       fragment.velocity,
       delta
     );
 
+    // Independent rotation.
     fragment.mesh.rotation.x +=
       fragment.angularVelocity.x * delta;
 
@@ -1031,16 +1390,49 @@ function updateFragments(delta) {
     fragment.mesh.rotation.z +=
       fragment.angularVelocity.z * delta;
 
-    // Slightly reduce speed, without gravity.
+    // Small space drag.
     fragment.velocity.multiplyScalar(
-      Math.pow(0.995, delta * 60)
+      Math.pow(0.997, delta * 60)
     );
   }
 }
 
-// ============================================
+// ==========================================
+// UPDATE PARTICLES
+// ==========================================
+
+function updateParticleEffect(effect, delta) {
+
+  const positions =
+    effect.mesh.geometry.attributes.position;
+
+  for (let i = 0; i < positions.count; i++) {
+
+    positions.setXYZ(
+      i,
+
+      positions.getX(i) +
+        effect.velocities[i].x * delta,
+
+      positions.getY(i) +
+        effect.velocities[i].y * delta,
+
+      positions.getZ(i) +
+        effect.velocities[i].z * delta
+    );
+
+    effect.velocities[i].multiplyScalar(0.985);
+  }
+
+  positions.needsUpdate = true;
+
+  effect.mesh.material.opacity =
+    Math.max(0, effect.life / effect.maxLife);
+}
+
+// ==========================================
 // EFFECT ANIMATION
-// ============================================
+// ==========================================
 
 function updateEffects(delta) {
 
@@ -1048,6 +1440,7 @@ function updateEffects(delta) {
 
     const effect = effects[i];
 
+    // ASTEROID PROJECTILE
     if (effect.type === "projectile") {
 
       effect.elapsed += delta;
@@ -1070,7 +1463,7 @@ function updateEffects(delta) {
 
         removePlanetPieces(
           effect.localPoint,
-          0.38,
+          0.40,
           2.6,
           0xff7b32
         );
@@ -1093,18 +1486,9 @@ function updateEffects(delta) {
       1 - effect.life / effect.maxLife
     );
 
-    if (effect.type === "explosion") {
+    if (effect.type === "particles") {
 
-      for (const particle of effect.particles) {
-
-        particle.mesh.position.addScaledVector(
-          particle.velocity,
-          delta
-        );
-
-        particle.velocity.multiplyScalar(0.985);
-        particle.mesh.scale.setScalar(1 - progress);
-      }
+      updateParticleEffect(effect, delta);
     }
 
     if (effect.type === "flash") {
@@ -1113,7 +1497,8 @@ function updateEffects(delta) {
         1 + progress * 2
       );
 
-      effect.mesh.material.opacity = 1 - progress;
+      effect.mesh.material.opacity =
+        1 - progress;
     }
 
     if (effect.type === "shockwave") {
@@ -1122,72 +1507,66 @@ function updateEffects(delta) {
         0.1 + progress * effect.size
       );
 
-      effect.mesh.material.opacity = 1 - progress;
+      effect.mesh.material.opacity =
+        1 - progress;
     }
 
     if (effect.type === "laser") {
-      effect.mesh.material.opacity = 1 - progress;
+
+      effect.mesh.material.opacity =
+        1 - progress;
     }
 
     if (effect.life <= 0) {
 
-      if (effect.group) {
-        scene.remove(effect.group);
-        disposeObject(effect.group);
-      }
-
-      if (effect.mesh) {
-        scene.remove(effect.mesh);
-        disposeObject(effect.mesh);
-      }
+      scene.remove(effect.mesh);
+      disposeObject(effect.mesh);
 
       effects.splice(i, 1);
     }
   }
 }
 
-// ============================================
+// ==========================================
 // RESTORE EARTH
-// ============================================
+// ==========================================
 
-document.getElementById("reset-button").addEventListener(
-  "click",
-  () => {
+function restoreEarth() {
 
-    // Remove all detached fragments.
-    for (const fragment of fragments) {
-      scene.remove(fragment.mesh);
-      disposeObject(fragment.mesh);
-    }
+  // Remove fragments.
+  for (const fragment of fragments) {
 
-    fragments.length = 0;
-
-    // Remove all active effects.
-    for (const effect of effects) {
-
-      if (effect.group) {
-        scene.remove(effect.group);
-        disposeObject(effect.group);
-      }
-
-      if (effect.mesh) {
-        scene.remove(effect.mesh);
-        disposeObject(effect.mesh);
-      }
-    }
-
-    effects.length = 0;
-
-    // Rebuild every surface piece.
-    buildPlanet();
-
-    showNotification("EARTH RESTORED");
+    scene.remove(fragment.mesh);
+    disposeObject(fragment.mesh);
   }
+
+  fragments.length = 0;
+
+  // Remove active effects.
+  for (const effect of effects) {
+
+    scene.remove(effect.mesh);
+    disposeObject(effect.mesh);
+  }
+
+  effects.length = 0;
+
+  // Rebuild all surface pieces.
+  buildPlanet();
+
+  showNotification("EARTH RESTORED");
+}
+
+document.getElementById(
+  "reset-button"
+).addEventListener(
+  "click",
+  restoreEarth
 );
 
-// ============================================
+// ==========================================
 // MAIN LOOP
-// ============================================
+// ==========================================
 
 const clock = new THREE.Clock();
 
@@ -1195,13 +1574,20 @@ function animate() {
 
   requestAnimationFrame(animate);
 
-  const delta = Math.min(clock.getDelta(), 0.04);
+  const delta = Math.min(
+    clock.getDelta(),
+    0.035
+  );
 
   if (planetReady) {
+
     planet.rotation.y += delta * 0.025;
+
     clouds.rotation.y += delta * 0.04;
+
     innerLayers.coreLight.intensity =
-      2.5 + Math.sin(clock.elapsedTime * 2) * 0.35;
+      2.5 +
+      Math.sin(clock.elapsedTime * 2) * 0.35;
   }
 
   stars.rotation.y += delta * 0.001;
@@ -1216,24 +1602,28 @@ function animate() {
 
 animate();
 
-// ============================================
+// ==========================================
 // RESIZE
-// ============================================
+// ==========================================
 
 window.addEventListener("resize", () => {
 
   camera.aspect = innerWidth / innerHeight;
+
   camera.updateProjectionMatrix();
 
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(
+    innerWidth,
+    innerHeight
+  );
 
   renderer.setPixelRatio(
     Math.min(devicePixelRatio, 1.5)
   );
 });
 
-// ============================================
+// ==========================================
 // INITIALIZATION
-// ============================================
+// ==========================================
 
 loadTextures();
