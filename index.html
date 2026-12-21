@@ -3,9 +3,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#050812">
-  <title>PLANET SMASH</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#03050b">
+  <title>SOLAR DESTROY</title>
+
   <link rel="stylesheet" href="style.css">
 
   <script type="importmap">
@@ -17,89 +18,87 @@
   }
   </script>
 </head>
-<body>
 
-  <div id="game">
-    <div id="topbar">
-      <div class="logo">
-        <span class="logo-icon">◉</span>
+<body>
+  <main id="game">
+
+    <header id="topbar">
+      <div class="brand">
+        <div class="brand-symbol">◉</div>
         <div>
-          <strong>PLANET SMASH</strong>
-          <small>PLANETARY DESTRUCTION SIMULATOR</small>
+          <h1>SOLAR DESTROY</h1>
+          <span>PLANETARY DESTRUCTION SIMULATOR</span>
         </div>
       </div>
 
-      <div class="status">
-        <span class="live-dot"></span>
+      <div class="online">
+        <i></i>
         SIMULATION ONLINE
       </div>
-    </div>
+    </header>
 
-    <div id="planet-info">
-      <div class="info-title">EARTH</div>
-      <div class="info-subtitle">SOLAR SYSTEM · PLANET 01</div>
-      <div class="health-bar">
-        <div id="health-fill"></div>
-      </div>
-      <div class="health-label">
-        <span>PLANET INTEGRITY</span>
-        <strong id="health-value">100%</strong>
-      </div>
+    <div id="planet-label">
+      <strong>EARTH</strong>
+      <span>PLANET 01 · SOLAR SYSTEM</span>
     </div>
 
     <div id="weapon-panel">
-      <div class="panel-heading">
-        <span>DESTRUCTION TOOLS</span>
-        <span class="panel-indicator">SELECT WEAPON</span>
+      <div class="panel-header">
+        <span>DESTRUCTION SYSTEM</span>
+        <span>WEAPON SELECTOR</span>
       </div>
 
       <div class="weapons">
+
         <button class="weapon active" data-weapon="asteroid">
-          <span class="weapon-icon">☄</span>
-          <span>ASTEROID</span>
+          <span>☄</span>
+          <small>ASTEROID</small>
         </button>
 
         <button class="weapon" data-weapon="laser">
-          <span class="weapon-icon">⚡</span>
-          <span>LASER</span>
+          <span>⚡</span>
+          <small>LASER</small>
         </button>
 
         <button class="weapon" data-weapon="nuke">
-          <span class="weapon-icon">☢</span>
-          <span>NUCLEAR</span>
+          <span>☢</span>
+          <small>NUCLEAR</small>
         </button>
 
         <button class="weapon" data-weapon="region">
-          <span class="weapon-icon">◎</span>
-          <span>REGION</span>
+          <span>◎</span>
+          <small>REGION</small>
         </button>
 
         <button class="weapon" data-weapon="disintegrate">
-          <span class="weapon-icon">✦</span>
-          <span>DISINTEGRATE</span>
+          <span>✦</span>
+          <small>DISINTEGRATE</small>
         </button>
+
       </div>
 
       <div class="panel-footer">
-        <span id="weapon-description">Launch an asteroid at Earth.</span>
-        <button id="reset-button">↻ RESET PLANET</button>
+        <span id="weapon-description">
+          Launch an asteroid at Earth.
+        </span>
+
+        <button id="reset-button">↻ RESTORE EARTH</button>
       </div>
     </div>
 
-    <div id="crosshair">+</div>
+    <div id="hint">
+      DRAG TO ROTATE · PINCH TO ZOOM · TAP PLANET TO DESTROY
+    </div>
 
     <div id="notification"></div>
 
-    <div id="hint">
-      DRAG TO ROTATE · PINCH TO ZOOM · TAP PLANET TO ATTACK
+    <div id="loading">
+      <div class="loading-title">SOLAR DESTROY</div>
+      <div class="loading-bar"><div></div></div>
+      <span>BUILDING PLANETARY GEOMETRY...</span>
     </div>
 
-    <div id="loading">
-      <div class="loading-logo">PLANET SMASH</div>
-      <div class="loading-bar"><div></div></div>
-      <span>INITIALIZING SOLAR SYSTEM...</span>
-    </div>
-  </div>
+  </main>
 
   <script type="module" src="script.js"></script>
 </body>
