@@ -1,1049 +1,356 @@
 
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-// ==========================================
-// PLANET SMASH - MAIN ENGINE
-// ==========================================
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #03050b;
+  color: white;
+  font-family: Arial, sans-serif;
+  touch-action: none;
+}
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x03050b);
+#game {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #101b2d, #03050b 75%);
+}
 
-const camera = new THREE.PerspectiveCamera(
-  45,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  1000
-);
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
 
-camera.position.set(0, 1.5, 7.5);
+#topbar {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#03050bdd, transparent);
+  pointer-events: none;
+}
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  powerPreference: "high-performance"
-});
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+.brand-symbol {
+  font-size: 35px;
+  color: #54c9ff;
+}
 
-document.getElementById("game").appendChild(renderer.domElement);
+.brand h1 {
+  font-size: 17px;
+  letter-spacing: 3px;
+}
 
-// ==========================================
-// CAMERA
-// ==========================================
+.brand span {
+  display: block;
+  font-size: 8px;
+  margin-top: 5px;
+  color: #8199b3;
+  letter-spacing: 2px;
+}
 
-const controls = new OrbitControls(camera, renderer.domElement);
+.online {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #a4b9cf;
+}
 
-controls.enableDamping = true;
-controls.dampingFactor = 0.05;
-controls.minDistance = 3.3;
-controls.maxDistance = 12;
-controls.enablePan = false;
-controls.rotateSpeed = 0.65;
-controls.zoomSpeed = 0.8;
+.online i {
+  width: 7px;
+  height: 7px;
+  background: #35e99b;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #35e99b;
+}
 
-// ==========================================
-// LIGHTING
-// ==========================================
+#planet-label {
+  position: absolute;
+  z-index: 4;
+  top: 110px;
+  left: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
 
-scene.add(new THREE.AmbientLight(0x7185ad, 0.65));
+#planet-label strong {
+  font-size: 23px;
+  letter-spacing: 5px;
+}
 
-const sun = new THREE.DirectionalLight(0xfff0d4, 3.2);
-sun.position.set(-5, 3, 6);
-scene.add(sun);
+#planet-label span {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #7895b5;
+}
 
-const blueLight = new THREE.PointLight(0x176aff, 2, 15);
-blueLight.position.set(5, -3, -4);
-scene.add(blueLight);
+#weapon-panel {
+  position: absolute;
+  z-index: 6;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(690px, calc(100% - 24px));
+  padding: 16px;
+  border: 1px solid #526b8844;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #101c2bee, #080e19f5);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 15px 50px #0008;
+}
 
-// ==========================================
-// STARS
-// ==========================================
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c7d8e9;
+}
 
-function createStars() {
-  const count = 3500;
-  const positions = [];
+.panel-header span:last-child {
+  color: #53caff;
+  font-size: 8px;
+}
 
-  for (let i = 0; i < count; i++) {
-    const radius = 40 + Math.random() * 80;
+.weapons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
 
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
+.weapon {
+  border: 1px solid #40546d55;
+  border-radius: 9px;
+  background: #152235;
+  color: #9cb1c9;
+  min-width: 0;
+  padding: 11px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: .2s;
+}
 
-    positions.push(
-      radius * Math.sin(phi) * Math.cos(theta),
-      radius * Math.sin(phi) * Math.sin(theta),
-      radius * Math.cos(phi)
-    );
+.weapon span {
+  font-size: 24px;
+}
+
+.weapon small {
+  font-size: 8px;
+  font-weight: bold;
+  letter-spacing: .5px;
+}
+
+.weapon.active {
+  color: white;
+  border-color: #4cc9ff;
+  background: #173b58;
+  box-shadow: inset 0 0 15px #249cdb33, 0 0 12px #249cdb22;
+}
+
+.weapon:active {
+  transform: scale(.94);
+}
+
+.panel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #34455a55;
+  margin-top: 13px;
+  padding-top: 12px;
+}
+
+#weapon-description {
+  font-size: 10px;
+  color: #8da5bf;
+}
+
+#reset-button {
+  padding: 9px 12px;
+  border: 1px solid #536b87;
+  border-radius: 6px;
+  background: #1c2c41;
+  color: #d6e7f9;
+  font-size: 9px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#reset-button:active {
+  background: #315779;
+}
+
+#hint {
+  position: absolute;
+  z-index: 4;
+  bottom: 183px;
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #8ba6c3;
+  pointer-events: none;
+}
+
+#notification {
+  position: absolute;
+  z-index: 8;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 20px;
+  border: 1px solid #3c9fdc;
+  border-radius: 8px;
+  background: #071626dd;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+  white-space: nowrap;
+  text-align: center;
+}
+
+#loading {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  background: #03050b;
+  transition: opacity .8s;
+}
+
+.loading-title {
+  font-size: 24px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  color: #75d5ff;
+}
+
+.loading-bar {
+  width: 180px;
+  height: 3px;
+  background: #17283d;
+  overflow: hidden;
+}
+
+.loading-bar div {
+  width: 40%;
+  height: 100%;
+  background: #47c8ff;
+  animation: load 1s infinite alternate;
+}
+
+#loading span {
+  font-size: 9px;
+  color: #718ba8;
+  letter-spacing: 2px;
+}
+
+@keyframes load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@media(max-width: 600px) {
+  #topbar {
+    padding: 16px;
   }
 
-  const geometry = new THREE.BufferGeometry();
-
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(positions, 3)
-  );
-
-  const material = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.12,
-    transparent: true,
-    opacity: 0.85,
-    sizeAttenuation: true
-  });
-
-  const stars = new THREE.Points(geometry, material);
-  scene.add(stars);
-
-  return stars;
-}
-
-const stars = createStars();
-
-// ==========================================
-// EARTH
-// ==========================================
-
-const earthGroup = new THREE.Group();
-scene.add(earthGroup);
-
-const earthRadius = 2.2;
-
-const textureLoader = new THREE.TextureLoader();
-
-const earth = new THREE.Mesh(
-  new THREE.SphereGeometry(earthRadius, 128, 128),
-  new THREE.MeshStandardMaterial({
-    color: 0xaaaaaa,
-    roughness: 1,
-    metalness: 0
-  })
-);
-
-earthGroup.add(earth);
-
-const cloudMaterial = new THREE.MeshStandardMaterial({
-  color: 0xffffff,
-  transparent: true,
-  opacity: 0.28,
-  depthWrite: false
-});
-
-const clouds = new THREE.Mesh(
-  new THREE.SphereGeometry(earthRadius * 1.006, 96, 96),
-  cloudMaterial
-);
-
-earthGroup.add(clouds);
-
-// ==========================================
-// ATMOSPHERE
-// ==========================================
-
-const atmosphereMaterial = new THREE.ShaderMaterial({
-  uniforms: {
-    glowColor: {
-      value: new THREE.Color(0x238bff)
-    }
-  },
-
-  vertexShader: `
-    varying vec3 vNormal;
-    varying vec3 vViewPosition;
-
-    void main() {
-      vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-
-      vNormal = normalize(normalMatrix * normal);
-      vViewPosition = -mvPosition.xyz;
-
-      gl_Position = projectionMatrix * mvPosition;
-    }
-  `,
-
-  fragmentShader: `
-    uniform vec3 glowColor;
-
-    varying vec3 vNormal;
-    varying vec3 vViewPosition;
-
-    void main() {
-      float intensity = pow(
-        0.75 - dot(
-          normalize(vNormal),
-          normalize(vViewPosition)
-        ),
-        3.0
-      );
-
-      gl_FragColor = vec4(
-        glowColor,
-        clamp(intensity, 0.0, 1.0) * 0.8
-      );
-    }
-  `,
-
-  side: THREE.BackSide,
-  blending: THREE.AdditiveBlending,
-  transparent: true,
-  depthWrite: false
-});
-
-const atmosphere = new THREE.Mesh(
-  new THREE.SphereGeometry(earthRadius * 1.09, 96, 96),
-  atmosphereMaterial
-);
-
-earthGroup.add(atmosphere);
-
-// ==========================================
-// LOAD EARTH TEXTURES
-// ==========================================
-
-async function loadEarthTextures() {
-  const urls = {
-    map: "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg",
-    normal: "https://threejs.org/examples/textures/planets/earth_normal_2048.jpg",
-    specular: "https://threejs.org/examples/textures/planets/earth_specular_2048.jpg",
-    cloud: "https://threejs.org/examples/textures/planets/earth_clouds_1024.png"
-  };
-
-  const load = url => new Promise((resolve, reject) => {
-    textureLoader.load(url, resolve, undefined, reject);
-  });
-
-  try {
-    const [map, normal, specular, cloud] = await Promise.all(
-      Object.values(urls).map(load)
-    );
-
-    map.colorSpace = THREE.SRGBColorSpace;
-    cloud.colorSpace = THREE.SRGBColorSpace;
-
-    earth.material.map = map;
-    earth.material.normalMap = normal;
-    earth.material.normalScale.set(0.7, 0.7);
-    earth.material.roughnessMap = specular;
-    earth.material.roughness = 0.85;
-    earth.material.needsUpdate = true;
-
-    cloudMaterial.map = cloud;
-    cloudMaterial.needsUpdate = true;
-
-  } catch (error) {
-    console.warn("Earth textures could not be loaded:", error);
-    showNotification("TEXTURE LOAD FAILED");
+  .brand-symbol {
+    font-size: 27px;
   }
 
-  hideLoading();
-}
-
-function hideLoading() {
-  const loading = document.getElementById("loading");
-
-  loading.style.opacity = "0";
-
-  setTimeout(() => {
-    loading.style.display = "none";
-  }, 900);
-}
-
-loadEarthTextures();
-
-// ==========================================
-// GAME STATE
-// ==========================================
-
-let selectedWeapon = "asteroid";
-let integrity = 100;
-
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-const effects = [];
-const craters = [];
-
-const weaponDescriptions = {
-  asteroid: "Launch an asteroid at Earth.",
-  laser: "Fire a powerful energy laser.",
-  nuke: "Detonate a massive nuclear bomb.",
-  region: "Destroy a large surface region.",
-  disintegrate: "Disintegrate part of the planet."
-};
-
-const weaponButtons = document.querySelectorAll(".weapon");
-
-weaponButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    weaponButtons.forEach(b => b.classList.remove("active"));
-
-    button.classList.add("active");
-
-    selectedWeapon = button.dataset.weapon;
-
-    document.getElementById("weapon-description").textContent =
-      weaponDescriptions[selectedWeapon];
-  });
-});
-
-// ==========================================
-// NOTIFICATIONS
-// ==========================================
-
-let notificationTimer;
-
-function showNotification(message) {
-  const element = document.getElementById("notification");
-
-  element.textContent = message;
-  element.style.opacity = "1";
-
-  clearTimeout(notificationTimer);
-
-  notificationTimer = setTimeout(() => {
-    element.style.opacity = "0";
-  }, 1700);
-}
-
-// ==========================================
-// PLANET DAMAGE
-// ==========================================
-
-function updateIntegrity(amount) {
-  integrity = Math.max(0, integrity - amount);
-
-  document.getElementById("health-fill").style.width =
-    integrity + "%";
-
-  document.getElementById("health-value").textContent =
-    Math.round(integrity) + "%";
-
-  if (integrity <= 0) {
-    showNotification("EARTH CRITICAL FAILURE");
-  }
-}
-
-// ==========================================
-// SURFACE CRATERS
-// ==========================================
-
-function createCrater(localPoint, size = 0.12) {
-  const normal = localPoint.clone().normalize();
-
-  const crater = new THREE.Group();
-
-  crater.position.copy(normal.clone().multiplyScalar(
-    earthRadius * 1.002
-  ));
-
-  crater.quaternion.setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    normal
-  );
-
-  const disk = new THREE.Mesh(
-    new THREE.CircleGeometry(size, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0x090b10,
-      transparent: true,
-      opacity: 0.88,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2
-    })
-  );
-
-  disk.rotation.x = 0;
-  crater.add(disk);
-
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(size * 0.86, size * 0.07, 8, 40),
-    new THREE.MeshBasicMaterial({
-      color: 0x77716b,
-      transparent: true,
-      opacity: 0.75
-    })
-  );
-
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.002;
-  crater.add(rim);
-
-  earth.add(crater);
-  craters.push(crater);
-
-  return crater;
-}
-
-// ==========================================
-// PARTICLE EXPLOSIONS
-// ==========================================
-
-function createExplosion(position, color = 0xff6b24, amount = 70, power = 1) {
-  const group = new THREE.Group();
-
-  group.position.copy(position);
-  scene.add(group);
-
-  const particles = [];
-
-  for (let i = 0; i < amount; i++) {
-    const mesh = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(
-        0.015 + Math.random() * 0.045,
-        0
-      ),
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(color).multiplyScalar(
-          0.65 + Math.random() * 0.8
-        )
-      })
-    );
-
-    mesh.position.set(0, 0, 0);
-    group.add(mesh);
-
-    const direction = new THREE.Vector3(
-      Math.random() * 2 - 1,
-      Math.random() * 2 - 1,
-      Math.random() * 2 - 1
-    ).normalize();
-
-    particles.push({
-      mesh,
-      velocity: direction.multiplyScalar(
-        (0.6 + Math.random() * 2.5) * power
-      )
-    });
+  .brand h1 {
+    font-size: 13px;
   }
 
-  effects.push({
-    type: "particles",
-    group,
-    particles,
-    life: 1.6,
-    maxLife: 1.6
-  });
-
-  return group;
-}
-
-// ==========================================
-// EXPLOSION FLASH
-// ==========================================
-
-function createFlash(position, color = 0xffaa33, size = 0.8) {
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(size, 24, 24),
-    new THREE.MeshBasicMaterial({
-      color,
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    })
-  );
-
-  mesh.position.copy(position);
-  scene.add(mesh);
-
-  effects.push({
-    type: "flash",
-    mesh,
-    life: 0.45,
-    maxLife: 0.45
-  });
-}
-
-// ==========================================
-// SHOCKWAVE
-// ==========================================
-
-function createShockwave(position, color = 0xff9b42, size = 2) {
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 32, 32),
-    new THREE.MeshBasicMaterial({
-      color,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.8
-    })
-  );
-
-  mesh.position.copy(position);
-  mesh.scale.setScalar(0.1);
-
-  scene.add(mesh);
-
-  effects.push({
-    type: "shockwave",
-    mesh,
-    targetSize: size,
-    life: 1,
-    maxLife: 1
-  });
-}
-
-// ==========================================
-// ASTEROID
-// ==========================================
-
-function launchAsteroid(target) {
-  const worldTarget = earth.localToWorld(target.clone());
-
-  const normal = target.clone().normalize();
-
-  const start = worldTarget.clone().add(
-    normal.clone().multiplyScalar(5)
-  );
-
-  const asteroid = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.22, 2),
-    new THREE.MeshStandardMaterial({
-      color: 0x68635c,
-      roughness: 1,
-      flatShading: true
-    })
-  );
-
-  asteroid.position.copy(start);
-  scene.add(asteroid);
-
-  const light = new THREE.PointLight(0xff6b20, 3, 2);
-  asteroid.add(light);
-
-  effects.push({
-    type: "asteroid",
-    mesh: asteroid,
-    start,
-    target: worldTarget,
-    elapsed: 0,
-    duration: 0.65,
-    localTarget: target.clone()
-  });
-
-  showNotification("ASTEROID INCOMING");
-}
-
-function impactAsteroid(effect) {
-  const target = effect.target;
-
-  createExplosion(target, 0xff772e, 90, 1.2);
-  createFlash(target, 0xffbb65, 0.7);
-  createShockwave(target, 0xffa04a, 1.7);
-
-  createCrater(effect.localTarget, 0.17);
-
-  updateIntegrity(7);
-
-  showNotification("ASTEROID IMPACT");
-}
-
-// ==========================================
-// LASER
-// ==========================================
-
-function fireLaser(localPoint) {
-  const target = earth.localToWorld(localPoint.clone());
-
-  const normal = target.clone().sub(earth.getWorldPosition(
-    new THREE.Vector3()
-  )).normalize();
-
-  const start = target.clone().add(
-    normal.clone().multiplyScalar(5)
-  );
-
-  const geometry = new THREE.BufferGeometry().setFromPoints([
-    start,
-    target
-  ]);
-
-  const beam = new THREE.Line(
-    geometry,
-    new THREE.LineBasicMaterial({
-      color: 0x38eaff,
-      transparent: true,
-      opacity: 1
-    })
-  );
-
-  scene.add(beam);
-
-  const glow = new THREE.PointLight(0x29dfff, 8, 5);
-  glow.position.copy(target);
-  scene.add(glow);
-
-  createFlash(target, 0x24dfff, 0.4);
-  createExplosion(target, 0x22cfff, 35, 0.5);
-
-  createCrater(localPoint, 0.085);
-
-  updateIntegrity(3);
-
-  effects.push({
-    type: "laser",
-    mesh: beam,
-    glow,
-    life: 0.22,
-    maxLife: 0.22
-  });
-
-  showNotification("ENERGY LASER FIRED");
-}
-
-// ==========================================
-// NUCLEAR BOMB
-// ==========================================
-
-function detonateNuke(localPoint) {
-  const target = earth.localToWorld(localPoint.clone());
-
-  createFlash(target, 0xffe5a0, 1.5);
-  createExplosion(target, 0xff7b22, 180, 2);
-  createShockwave(target, 0xff9c32, 3.2);
-
-  createCrater(localPoint, 0.32);
-
-  for (let i = 0; i < 9; i++) {
-    const randomDirection = new THREE.Vector3(
-      Math.random() * 2 - 1,
-      Math.random() * 2 - 1,
-      Math.random() * 2 - 1
-    ).normalize();
-
-    const point = localPoint.clone().add(
-      randomDirection.multiplyScalar(0.18)
-    ).normalize().multiplyScalar(earthRadius);
-
-    createCrater(point, 0.06 + Math.random() * 0.07);
+  .brand span {
+    font-size: 7px;
   }
 
-  updateIntegrity(18);
-
-  showNotification("NUCLEAR DETONATION");
-}
-
-// ==========================================
-// REGIONAL DESTRUCTION
-// ==========================================
-
-function destroyRegion(localPoint) {
-  createCrater(localPoint, 0.28);
-
-  const normal = localPoint.clone().normalize();
-
-  const right = new THREE.Vector3()
-    .crossVectors(normal, new THREE.Vector3(0, 1, 0))
-    .normalize();
-
-  if (right.length() < 0.1) {
-    right.set(1, 0, 0);
+  .online {
+    font-size: 7px;
   }
 
-  const up = new THREE.Vector3()
-    .crossVectors(right, normal)
-    .normalize();
-
-  for (let i = 0; i < 16; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const distance = 0.12 + Math.random() * 0.38;
-
-    const point = normal.clone()
-      .add(right.clone().multiplyScalar(Math.cos(a) * distance))
-      .add(up.clone().multiplyScalar(Math.sin(a) * distance))
-      .normalize()
-      .multiplyScalar(earthRadius);
-
-    createCrater(point, 0.045 + Math.random() * 0.06);
+  #planet-label {
+    top: 85px;
+    left: 16px;
   }
 
-  const target = earth.localToWorld(localPoint.clone());
-
-  createExplosion(target, 0xff632c, 90, 1.1);
-  createShockwave(target, 0xff6622, 2.3);
-
-  updateIntegrity(12);
-
-  showNotification("REGIONAL DESTRUCTION");
-}
-
-// ==========================================
-// DISINTEGRATION
-// ==========================================
-
-function disintegrate(localPoint) {
-  const target = earth.localToWorld(localPoint.clone());
-
-  const normal = localPoint.clone().normalize();
-
-  for (let i = 0; i < 60; i++) {
-    const point = localPoint.clone()
-      .add(new THREE.Vector3(
-        (Math.random() - 0.5) * 0.6,
-        (Math.random() - 0.5) * 0.6,
-        (Math.random() - 0.5) * 0.6
-      ))
-      .normalize();
-
-    const worldPoint = earth.localToWorld(
-      point.clone().multiplyScalar(earthRadius * 1.01)
-    );
-
-    const fragment = new THREE.Mesh(
-      new THREE.TetrahedronGeometry(
-        0.025 + Math.random() * 0.07
-      ),
-      new THREE.MeshStandardMaterial({
-        color: new THREE.Color().setHSL(
-          0.52 + Math.random() * 0.12,
-          0.7,
-          0.35 + Math.random() * 0.3
-        ),
-        emissive: 0x073c6c,
-        emissiveIntensity: 1
-      })
-    );
-
-    fragment.position.copy(worldPoint);
-    scene.add(fragment);
-
-    const direction = normal.clone().add(
-      new THREE.Vector3(
-        Math.random() - 0.5,
-        Math.random() - 0.5,
-        Math.random() - 0.5
-      )
-    ).normalize();
-
-    effects.push({
-      type: "fragment",
-      mesh: fragment,
-      velocity: direction.multiplyScalar(
-        0.7 + Math.random() * 2.5
-      ),
-      life: 2 + Math.random() * 2,
-      maxLife: 4
-    });
+  #planet-label strong {
+    font-size: 19px;
   }
 
-  createFlash(target, 0x41dfff, 0.9);
-  createExplosion(target, 0x39baff, 90, 1.4);
-
-  createCrater(localPoint, 0.2);
-
-  updateIntegrity(15);
-
-  showNotification("MATTER DISINTEGRATED");
-}
-
-// ==========================================
-// ATTACK DISPATCHER
-// ==========================================
-
-function attack(localPoint) {
-  if (integrity <= 0) {
-    showNotification("RESET EARTH FIRST");
-    return;
+  #weapon-panel {
+    bottom: 10px;
+    padding: 12px 9px;
   }
 
-  switch (selectedWeapon) {
-    case "asteroid":
-      launchAsteroid(localPoint);
-      break;
+  .weapon {
+    padding: 10px 1px;
+  }
 
-    case "laser":
-      fireLaser(localPoint);
-      break;
+  .weapon span {
+    font-size: 21px;
+  }
 
-    case "nuke":
-      detonateNuke(localPoint);
-      break;
+  .weapon small {
+    font-size: 7px;
+  }
 
-    case "region":
-      destroyRegion(localPoint);
-      break;
+  .panel-header {
+    font-size: 8px;
+  }
 
-    case "disintegrate":
-      disintegrate(localPoint);
-      break;
+  #weapon-description {
+    font-size: 8px;
+  }
+
+  #reset-button {
+    font-size: 8px;
+    padding: 8px;
+  }
+
+  #hint {
+    bottom: 170px;
+    font-size: 7px;
   }
 }
-
-// ==========================================
-// POINTER / TOUCH ATTACK
-// ==========================================
-
-renderer.domElement.addEventListener("pointerdown", event => {
-  if (event.button !== 0) return;
-
-  // Ignore interaction while a two-finger gesture is active.
-  if (event.pointerType === "touch" &&
-      renderer.domElement.dataset.multitouch === "true") {
-    return;
-  }
-
-  pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-  pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-  raycaster.setFromCamera(pointer, camera);
-
-  const hits = raycaster.intersectObject(earth, false);
-
-  if (hits.length > 0) {
-    attack(hits[0].point.clone().applyMatrix4(
-      new THREE.Matrix4().copy(earth.matrixWorld).invert()
-    ));
-  }
-});
-
-// Track multi-touch so camera gestures don't accidentally fire weapons.
-renderer.domElement.addEventListener("pointerdown", () => {
-  if (renderer.domElement.ownerDocument &&
-      (renderer.domElement.dataset.multitouch === "true")) return;
-});
-
-renderer.domElement.addEventListener("touchstart", event => {
-  renderer.domElement.dataset.multitouch =
-    event.touches.length > 1 ? "true" : "false";
-}, { passive: true });
-
-renderer.domElement.addEventListener("touchend", event => {
-  renderer.domElement.dataset.multitouch =
-    event.touches.length > 1 ? "true" : "false";
-}, { passive: true });
-
-// ==========================================
-// RESET PLANET
-// ==========================================
-
-document.getElementById("reset-button").addEventListener("click", () => {
-  integrity = 100;
-
-  document.getElementById("health-fill").style.width = "100%";
-  document.getElementById("health-value").textContent = "100%";
-
-  for (const crater of craters) {
-    earth.remove(crater);
-    crater.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-
-      if (obj.material) {
-        obj.material.dispose();
-      }
-    });
-  }
-
-  craters.length = 0;
-
-  for (const effect of effects) {
-    if (effect.mesh) {
-      scene.remove(effect.mesh);
-
-      if (effect.mesh.geometry) effect.mesh.geometry.dispose();
-
-      if (effect.mesh.material) {
-        if (Array.isArray(effect.mesh.material)) {
-          effect.mesh.material.forEach(m => m.dispose());
-        } else {
-          effect.mesh.material.dispose();
-        }
-      }
-    }
-
-    if (effect.glow) scene.remove(effect.glow);
-    if (effect.group) {
-      scene.remove(effect.group);
-
-      effect.group.traverse(obj => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
-      });
-    }
-  }
-
-  effects.length = 0;
-
-  showNotification("EARTH RESTORED");
-});
-
-// ==========================================
-// EFFECT UPDATE
-// ==========================================
-
-const clock = new THREE.Clock();
-
-function updateEffects(delta) {
-  for (let i = effects.length - 1; i >= 0; i--) {
-    const effect = effects[i];
-
-    if (effect.type === "asteroid") {
-      effect.elapsed += delta;
-
-      const t = Math.min(
-        effect.elapsed / effect.duration,
-        1
-      );
-
-      effect.mesh.position.lerpVectors(
-        effect.start,
-        effect.target,
-        t
-      );
-
-      effect.mesh.rotation.x += delta * 5;
-      effect.mesh.rotation.y += delta * 4;
-
-      if (t >= 1) {
-        impactAsteroid(effect);
-        scene.remove(effect.mesh);
-        effect.mesh.geometry.dispose();
-        effect.mesh.material.dispose();
-        effects.splice(i, 1);
-      }
-
-      continue;
-    }
-
-    effect.life -= delta;
-
-    const progress = Math.max(
-      0,
-      1 - effect.life / effect.maxLife
-    );
-
-    if (effect.type === "particles") {
-      for (const particle of effect.particles) {
-        particle.mesh.position.addScaledVector(
-          particle.velocity,
-          delta
-        );
-
-        particle.velocity.multiplyScalar(0.985);
-        particle.mesh.scale.setScalar(1 - progress);
-      }
-    }
-
-    if (effect.type === "flash") {
-      effect.mesh.scale.setScalar(
-        1 + progress * 2
-      );
-
-      effect.mesh.material.opacity = 1 - progress;
-    }
-
-    if (effect.type === "shockwave") {
-      const scale = 0.1 + progress * effect.targetSize;
-
-      effect.mesh.scale.setScalar(scale);
-      effect.mesh.material.opacity = 1 - progress;
-      effect.mesh.rotation.x += delta;
-    }
-
-    if (effect.type === "laser") {
-      effect.mesh.material.opacity = 1 - progress;
-      effect.glow.intensity = 8 * (1 - progress);
-    }
-
-    if (effect.type === "fragment") {
-      effect.mesh.position.addScaledVector(
-        effect.velocity,
-        delta
-      );
-
-      effect.velocity.multiplyScalar(0.985);
-      effect.mesh.rotation.x += delta * 3;
-      effect.mesh.rotation.z += delta * 2;
-
-      effect.mesh.scale.setScalar(
-        Math.max(0.001, 1 - progress)
-      );
-    }
-
-    if (effect.life <= 0) {
-      if (effect.group) {
-        scene.remove(effect.group);
-
-        effect.group.traverse(obj => {
-          if (obj.geometry) obj.geometry.dispose();
-
-          if (obj.material) {
-            if (Array.isArray(obj.material)) {
-              obj.material.forEach(m => m.dispose());
-            } else {
-              obj.material.dispose();
-            }
-          }
-        });
-      }
-
-      if (effect.mesh) {
-        scene.remove(effect.mesh);
-
-        if (effect.mesh.geometry) effect.mesh.geometry.dispose();
-
-        if (effect.mesh.material) {
-          if (Array.isArray(effect.mesh.material)) {
-            effect.mesh.material.forEach(m => m.dispose());
-          } else {
-            effect.mesh.material.dispose();
-          }
-        }
-      }
-
-      if (effect.glow) {
-        scene.remove(effect.glow);
-      }
-
-      effects.splice(i, 1);
-    }
-  }
-}
-
-// ==========================================
-// MAIN LOOP
-// ==========================================
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  const delta = Math.min(clock.getDelta(), 0.05);
-
-  // Planet rotation
-  earth.rotation.y += delta * 0.035;
-  clouds.rotation.y += delta * 0.045;
-
-  // Camera
-  controls.update();
-
-  // Space
-  stars.rotation.y += delta * 0.001;
-
-  // Destruction
-  updateEffects(delta);
-
-  renderer.render(scene, camera);
-}
-
-animate();
-
-// ==========================================
-// RESIZE
-// ==========================================
-
-window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.7)
-  );
-});
