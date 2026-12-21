@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050812">
+  <title>PLANET SMASH</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <div id="game">
+    <div id="topbar">
+      <div class="logo">
+        <span class="logo-icon">◉</span>
+        <div>
+          <strong>PLANET SMASH</strong>
+          <small>PLANETARY DESTRUCTION SIMULATOR</small>
+        </div>
+      </div>
+
+      <div class="status">
+        <span class="live-dot"></span>
+        SIMULATION ONLINE
+      </div>
+    </div>
+
+    <div id="planet-info">
+      <div class="info-title">EARTH</div>
+      <div class="info-subtitle">SOLAR SYSTEM · PLANET 01</div>
+      <div class="health-bar">
+        <div id="health-fill"></div>
+      </div>
+      <div class="health-label">
+        <span>PLANET INTEGRITY</span>
+        <strong id="health-value">100%</strong>
+      </div>
+    </div>
+
+    <div id="weapon-panel">
+      <div class="panel-heading">
+        <span>DESTRUCTION TOOLS</span>
+        <span class="panel-indicator">SELECT WEAPON</span>
+      </div>
+
+      <div class="weapons">
+        <button class="weapon active" data-weapon="asteroid">
+          <span class="weapon-icon">☄</span>
+          <span>ASTEROID</span>
+        </button>
+
+        <button class="weapon" data-weapon="laser">
+          <span class="weapon-icon">⚡</span>
+          <span>LASER</span>
+        </button>
+
+        <button class="weapon" data-weapon="nuke">
+          <span class="weapon-icon">☢</span>
+          <span>NUCLEAR</span>
+        </button>
+
+        <button class="weapon" data-weapon="region">
+          <span class="weapon-icon">◎</span>
+          <span>REGION</span>
+        </button>
+
+        <button class="weapon" data-weapon="disintegrate">
+          <span class="weapon-icon">✦</span>
+          <span>DISINTEGRATE</span>
+        </button>
+      </div>
+
+      <div class="panel-footer">
+        <span id="weapon-description">Launch an asteroid at Earth.</span>
+        <button id="reset-button">↻ RESET PLANET</button>
+      </div>
+    </div>
+
+    <div id="crosshair">+</div>
+
+    <div id="notification"></div>
+
+    <div id="hint">
+      DRAG TO ROTATE · PINCH TO ZOOM · TAP PLANET TO ATTACK
+    </div>
+
+    <div id="loading">
+      <div class="loading-logo">PLANET SMASH</div>
+      <div class="loading-bar"><div></div></div>
+      <span>INITIALIZING SOLAR SYSTEM...</span>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
